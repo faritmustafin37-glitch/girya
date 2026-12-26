@@ -1,5 +1,5 @@
 // Each release is activated only after all assets, including both camera engines, arrive.
-const RELEASE = '06f733d68833a61e';
+const RELEASE = 'bbe862306c979fc7';
 const CACHE = 'girya2-' + RELEASE;
 const BASE = self.registration.scope;
 const at = name => new URL(name, BASE).href;
@@ -34,11 +34,16 @@ async function prepare() {
   const manifest=await download(LIST);
   const files=await paths(manifest.clone());
   await saveShell(cache);
-  for (let i=0;i<files.length;i+=3) {
-    await Promise.all(files.slice(i,i+3).map(async url=>{
+  // Start the large model and WASM downloads together. A long transfer should
+  // not prevent the smaller files from being stored, including on a retry.
+  const queue=files.sort((a,b)=>Number(/\.(task|wasm)$/.test(b))-Number(/\.(task|wasm)$/.test(a)));
+  async function saveNext() {
+    while (queue.length) {
+      const url=queue.shift();
       if(!await cache.match(url)) await cache.put(url,await download(url));
-    }));
+    }
   }
+  await Promise.all(Array.from({length:4},saveNext));
   await cache.put(LIST,manifest);
 }
 self.addEventListener('install',event=>event.waitUntil(prepare().then(()=>self.skipWaiting())));
