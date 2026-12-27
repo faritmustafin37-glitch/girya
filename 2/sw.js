@@ -1,5 +1,5 @@
 // Each release is activated only after all assets, including both camera engines, arrive.
-const RELEASE = 'bbe862306c979fc7';
+const RELEASE = 'af76b0c4ea164390';
 const CACHE = 'girya2-' + RELEASE;
 const BASE = self.registration.scope;
 const at = name => new URL(name, BASE).href;
